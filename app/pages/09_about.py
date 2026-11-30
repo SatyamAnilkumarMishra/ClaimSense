@@ -4,7 +4,7 @@ import streamlit as st
 
 
 def render():
-    st.title("ℹ️ About, Limitations & Production Roadmap")
+    st.title("About, Limitations & Production Roadmap")
     st.markdown(
         "Honest architectural transparency, operational boundaries, and production evolution paths."
     )
@@ -12,7 +12,7 @@ def render():
     col1, col2 = st.columns(2)
 
     with col1:
-        st.markdown("### ⚠️ Known Gaps & Limitations (Honest Disclosure)")
+        st.markdown("### Known Gaps & Limitations (Honest Disclosure)")
         st.markdown("""
         1. **Synthetic Data**: All customers, policies, and claims are synthetically generated (`seed=42`). No real PII or proprietary insurance data is used.
         2. **Free-Tier Limits**: Databricks Free Edition enforces daily compute quotas and auto-suspension. The application handles this through transparent local snapshot fallbacks.
@@ -21,7 +21,7 @@ def render():
         """)
 
     with col2:
-        st.markdown("### 🗺️ Production Enterprise Roadmap")
+        st.markdown("### Production Enterprise Roadmap")
         st.markdown("""
         * **Orchestration**: Transition from Databricks Workflows to managed **Apache Airflow** or **Astronomer** DAGs for cross-cloud orchestration.
         * **Transformation**: Adopt **dbt Core** (`dbt-databricks`) for declarative SQL modeling, documentation, and data testing.
@@ -32,7 +32,7 @@ def render():
 
     st.divider()
 
-    st.markdown("### 👨‍💻 Project Links & Artifacts")
+    st.markdown("### Project Links & Artifacts")
     st.markdown("""
     * **Project Name**: ClaimSense
     * **Repository**: Public GitHub Repository
