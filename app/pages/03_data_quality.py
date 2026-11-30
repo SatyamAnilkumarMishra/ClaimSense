@@ -17,7 +17,7 @@ from claimsense.services.claims_service import get_claims_service
 
 
 def render():
-    st.title("🛡️ Data Quality & Quarantine View")
+    st.title("Data Quality & Quarantine View")
     st.markdown(
         "Inspect defective claim rows quarantined during Silver transformation, analyze violation patterns, and examine before/after remediation lineages."
     )
@@ -25,11 +25,10 @@ def render():
     service = get_claims_service()
     db = get_db_client()
 
-    # Quarantine Summary Metrics
     q_data = service.get_quality_summary()
     total_q = q_data["total_quarantined"]
 
-    st.markdown("### 📊 Quarantine Rejection Distribution")
+    st.markdown("### Quarantine Rejection Distribution")
 
     col_chart, col_stats = st.columns([2, 1])
 
@@ -63,7 +62,7 @@ def render():
         )
 
         st.markdown("""
-        #### 🛑 Rule Hierarchy
+        #### Rule Hierarchy
         * `ERR_DUP_CLAIM`: Duplicate batch transmission
         * `ERR_NULL_INCIDENT_DATE`: Missing temporal event
         * `ERR_INVALID_AMOUNT`: Zero or negative claim value
@@ -73,8 +72,7 @@ def render():
 
     st.divider()
 
-    # Filterable Quarantine Table
-    st.markdown("### 📋 Quarantined Records Explorer")
+    st.markdown("### Quarantined Records Explorer")
 
     reasons_list = ["ALL"] + [r["reject_reason"] for r in q_data["rule_breakdown"]]
     selected_reason = st.selectbox("Filter by Rejection Reason:", reasons_list)
@@ -89,10 +87,9 @@ def render():
         df_q = pd.DataFrame(q_rows)
         st.dataframe(df_q, use_container_width=True, hide_index=True)
 
-        # CSV Download
         csv_bytes = df_q.to_csv(index=False).encode("utf-8")
         st.download_button(
-            label="📥 Download Quarantined Records as CSV",
+            label="Download Quarantined Records as CSV",
             data=csv_bytes,
             file_name="quarantined_claims_export.csv",
             mime="text/csv",
@@ -100,8 +97,7 @@ def render():
 
     st.divider()
 
-    # Before and After Dirty Record Comparison
-    st.markdown("### 🔄 Dirty vs. Remediated Data Comparison")
+    st.markdown("### Dirty vs. Remediated Data Comparison")
     st.caption("Side-by-side view showing raw upstream messiness vs. Silver cleaned output.")
 
     col_dirty, col_clean = st.columns(2)
@@ -110,7 +106,7 @@ def render():
         st.markdown(
             """
         <div style="background: rgba(255, 75, 75, 0.08); border: 1px solid rgba(255, 75, 75, 0.3); border-radius: 8px; padding: 1rem;">
-            <h4 style="color: #FF4B4B; margin-top: 0;">❌ Raw Bronze Record (Messy)</h4>
+            <h4 style="color: #FF4B4B; margin-top: 0;">Raw Bronze Record (Messy)</h4>
             <code>
             claim_id: "CLM-30018"<br>
             policy_id: "POL-20042"<br>
@@ -130,7 +126,7 @@ def render():
         st.markdown(
             """
         <div style="background: rgba(0, 210, 186, 0.08); border: 1px solid rgba(0, 210, 186, 0.3); border-radius: 8px; padding: 1rem;">
-            <h4 style="color: #00D2BA; margin-top: 0;">✅ Silver Remediated Record</h4>
+            <h4 style="color: #00D2BA; margin-top: 0;">Silver Remediated Record</h4>
             <code>
             claim_id: "CLM-30018"<br>
             policy_id: "POL-20042"<br>
