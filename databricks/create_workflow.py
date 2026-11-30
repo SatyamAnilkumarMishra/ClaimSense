@@ -38,14 +38,12 @@ def deploy_workflow() -> bool:
         existing_jobs = list(w.jobs.list(name=job_name))
         existing_job_id = existing_jobs[0].job_id if existing_jobs else None
 
-        # Base task parameters
         base_params = {
             "catalog": settings.DATABRICKS_CATALOG,
             "schema": settings.DATABRICKS_SCHEMA,
             "volume": settings.DATABRICKS_VOLUME,
         }
 
-        # Notebook path prefix in Databricks workspace
         ws_user = w.current_user.me().user_name
         base_nb_path = f"/Users/{ws_user}/ClaimSense/notebooks"
 
