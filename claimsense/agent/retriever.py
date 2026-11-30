@@ -59,7 +59,6 @@ class PolicyRetriever:
                         current_section = line.strip("[]")
                         continue
 
-                    # Look for [CLAUSE-ID] Text pattern
                     match = re.match(r"^\[([A-Z0-9\-]+)\]\s*(.*)", line)
                     if match:
                         cid, ctext = match.groups()
