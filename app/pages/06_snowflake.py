@@ -8,7 +8,7 @@ from claimsense.db.client_factory import get_db_client
 
 
 def render():
-    st.title("❄️ Snowflake Serving Layer (Mart)")
+    st.title("Snowflake Serving Layer (Mart)")
     st.markdown(
         "Examine the downstream serving layer designed for enterprise BI tools, role-based access control (RBAC), and Dynamic Tables / Tasks."
     )
@@ -16,7 +16,6 @@ def render():
     settings = get_settings()
     db = get_db_client()
 
-    # Snowflake Connectivity Card
     if settings.is_snowflake_configured:
         st.success(
             f"Connected to Snowflake Warehouse: {settings.SNOWFLAKE_WAREHOUSE} | DB: {settings.SNOWFLAKE_DATABASE}.{settings.SNOWFLAKE_SCHEMA}"
@@ -26,10 +25,8 @@ def render():
             "Snowflake Serving Layer: Currently operating in Stage 7 Cached Mode. Full SQL DDL/DML, stages, tasks, and RBAC scripts are preserved in the `snowflake/` repository folder."
         )
 
-    # Snowflake Mart Summary Metrics
-    st.markdown("### 📊 Curated Mart View: `CLAIMS_SUMMARY_MART`")
+    st.markdown("### Curated Mart View: `CLAIMS_SUMMARY_MART`")
 
-    # Fetch Gold facts as representation of Snowflake mart data
     rows = db.execute_query("""
         SELECT
             t.claim_type,
@@ -47,8 +44,7 @@ def render():
 
     st.divider()
 
-    # RBAC and Time Travel Showcase
-    st.markdown("### 🔒 Enterprise Governance: Role-Based Access Control (RBAC)")
+    st.markdown("### Enterprise Governance: Role-Based Access Control (RBAC)")
     st.markdown("""
     | Role | Granted Privileges | Objects Accessible | Business Persona |
     | :--- | :--- | :--- | :--- |
@@ -57,7 +53,7 @@ def render():
     | `CLAIMS_SIU_INVESTIGATOR` | `SELECT` with row-masking | Masked Customer PII + Risk Scores | Fraud & SIU Investigators |
     """)
 
-    with st.expander("⏱️ Snowflake Time Travel & Zero-Copy Clone DDL"):
+    with st.expander("Snowflake Time Travel & Zero-Copy Clone DDL"):
         st.code(
             """
         -- Snowflake Time Travel Demonstration
