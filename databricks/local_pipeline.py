@@ -37,7 +37,6 @@ class LocalMedallionPipeline:
     def _init_tables(self) -> None:
         """Creates DDL schemas matching the Lakehouse tables."""
         cur = self.conn.cursor()
-        # Bronze Tables (Raw, Append-only)
         cur.executescript("""
         CREATE TABLE IF NOT EXISTS bronze_customers (
             customer_id TEXT,
@@ -707,7 +706,6 @@ def run_full_pipeline(clean: bool = True) -> dict[str, Any]:
     """Convenience runner for full pipeline test execution."""
     pipeline = LocalMedallionPipeline()
     if clean:
-        # Clear tables
         for tbl in [
             "bronze_customers",
             "bronze_policies",
@@ -722,19 +720,15 @@ def run_full_pipeline(clean: bool = True) -> dict[str, Any]:
     run_id = f"RUN-{uuid.uuid4().hex[:8].upper()}"
     print(f"Executing Full Pipeline for Run ID: {run_id}...")
 
-    # Stage 1: Bronze
     bronze_res = pipeline.run_bronze()
     print(f" [1/4] Bronze Ingestion completed: {bronze_res}")
 
-    # Stage 2: Silver
     silver_res = pipeline.run_silver(run_id=run_id)
     print(f" [2/4] Silver Transformations & Quarantine completed: {silver_res}")
 
-    # Stage 3: Gold
     gold_res = pipeline.run_gold()
     print(f" [3/4] Gold Star Schema completed: {gold_res}")
 
-    # Stage 4: Reconciliation Audit
     audit_res = pipeline.run_reconciliation(run_id=run_id)
     print(f" [4/4] Reconciliation Audit: {audit_res['status']} | {audit_res['notes']}")
 
