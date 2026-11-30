@@ -41,7 +41,6 @@ from claimsense.services.models import (
 logger = logging.getLogger("claimsense.api")
 settings = get_settings()
 
-# Rate Limiter setup
 limiter = Limiter(key_func=get_remote_address, default_limits=["120/minute"])
 
 app = FastAPI(
@@ -55,7 +54,6 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-# CORS Middleware (Restricted to Streamlit application origins)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
@@ -65,7 +63,6 @@ app.add_middleware(
 )
 
 
-# Security: API Key Dependency (Constant-Time Verification)
 def verify_api_key(x_api_key: str | None = Header(None, alias="X-API-Key")) -> str:
     """Enforces constant-time API key verification for protected endpoints."""
     if not x_api_key or not secrets.compare_digest(x_api_key, settings.FASTAPI_API_KEY):
@@ -77,7 +74,6 @@ def verify_api_key(x_api_key: str | None = Header(None, alias="X-API-Key")) -> s
     return x_api_key
 
 
-# Global Exception Handler (Shields Internal Traces)
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     req_id = uuid.uuid4().hex[:8]
@@ -90,11 +86,6 @@ async def global_exception_handler(request: Request, exc: Exception):
             "request_id": req_id,
         },
     )
-
-
-# -----------------------------------------------------------------------------
-# REST Endpoints
-# -----------------------------------------------------------------------------
 
 
 @app.get("/health", response_model=SystemHealthResponse, tags=["System"])
