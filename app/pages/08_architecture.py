@@ -4,7 +4,7 @@ import streamlit as st
 
 
 def render():
-    st.title("🏛️ Architecture, Trade-offs & Design Decisions")
+    st.title("Architecture, Trade-offs & Design Decisions")
     st.markdown(
         "Detailed reference documentation covering Lakehouse data flow, architectural decision records (ADRs), PySpark optimizations, and ValueMomentum syllabus alignment."
     )
@@ -19,7 +19,7 @@ def render():
     )
 
     with tab1:
-        st.markdown("### 📐 End-to-End Lakehouse & Agent Data Flow")
+        st.markdown("### End-to-End Lakehouse & Agent Data Flow")
         st.code(
             """
         [ Landing Zone: Unity Catalog Volume ]
@@ -64,7 +64,7 @@ def render():
         )
 
     with tab2:
-        st.markdown("### 📋 Key Architectural Decision Records (ADRs)")
+        st.markdown("### Key Architectural Decision Records (ADRs)")
         st.markdown("""
         | Decision Area | Architectural Choice | Rationale | Trade-off / Mitigation |
         | :--- | :--- | :--- | :--- |
@@ -76,7 +76,7 @@ def render():
         """)
 
     with tab3:
-        st.markdown("### ⚡ PySpark & Spark SQL Query Optimization")
+        st.markdown("### PySpark & Spark SQL Query Optimization")
         st.markdown("""
         #### 1. Space-Filling Z-ORDER / Liquid Clustering
         Traditional physical partitioning by date creates the small-file problem when claims arrive in small hourly or daily batches.
@@ -98,7 +98,7 @@ def render():
         """)
 
     with tab4:
-        st.markdown("### 🎯 ValueMomentum Evaluator Mapping")
+        st.markdown("### ValueMomentum Evaluator Mapping")
         st.markdown("""
         | Evaluator Skill Expected | Where Demonstrated in ClaimSense |
         | :--- | :--- |
