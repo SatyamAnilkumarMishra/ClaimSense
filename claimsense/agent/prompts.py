@@ -47,7 +47,6 @@ def build_triage_user_prompt(
         f"- [{c['clause_id']}] ({c['policy_type']}): {c['text']}" for c in retrieved_clauses
     )
 
-    # Delimit untrusted description
     raw_desc = str(claim_record.get("description", ""))
     safe_desc = raw_desc.replace("<", "&lt;").replace(">", "&gt;")
 
