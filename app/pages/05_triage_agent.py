@@ -10,7 +10,7 @@ from claimsense.services.models import HumanReviewRequest, TriageDecisionEnum
 
 
 def render():
-    st.title("🤖 LangGraph AI Claims Triage Agent")
+    st.title("LangGraph AI Claims Triage Agent")
     st.markdown(
         "Ground-truth AI triage engine running deterministic policy rules, vector clause retrieval, and anti-hallucination verification."
     )
@@ -19,26 +19,24 @@ def render():
     db = get_db_client()
     audit_store = get_triage_audit_store()
 
-    # Quick Pick Sample Claims
-    st.markdown("#### ⚡ Quick-Select Sample Claim Scenarios")
+    st.markdown("#### Quick-Select Sample Claim Scenarios")
     qcol1, qcol2, qcol3 = st.columns(3)
 
     if "selected_claim_id" not in st.session_state:
         st.session_state["selected_claim_id"] = "CLM-30079"
 
     with qcol1:
-        if st.button("🟢 Clean Claim (Fast Track)", use_container_width=True):
+        if st.button("Clean Claim (Fast Track)", use_container_width=True):
             st.session_state["selected_claim_id"] = "CLM-30079"
 
     with qcol2:
-        if st.button("🟡 Exception Claim (Review)", use_container_width=True):
+        if st.button("Exception Claim (Review)", use_container_width=True):
             st.session_state["selected_claim_id"] = "CLM-30245"
 
     with qcol3:
-        if st.button("🔴 High-Risk Claim (SIU Escalation)", use_container_width=True):
+        if st.button("High-Risk Claim (SIU Escalation)", use_container_width=True):
             st.session_state["selected_claim_id"] = "CLM-30372"
 
-    # Claim Selector Dropdown
     claims_rows = db.execute_query(
         "SELECT claim_id, claim_type, claimed_amount, city FROM fact_claims ORDER BY claim_id LIMIT 60"
     )
@@ -54,19 +52,16 @@ def render():
     )
     st.session_state["selected_claim_id"] = chosen_claim_id
 
-    # Execute Triage Button
-    if st.button("⚡ Run LangGraph Agent Triage", type="primary", use_container_width=True):
+    if st.button("Run LangGraph Agent Triage", type="primary", use_container_width=True):
         with st.spinner(f"Executing LangGraph StateGraph for {chosen_claim_id}..."):
             assessment = service.triage_claim(chosen_claim_id)
             st.session_state["latest_assessment"] = assessment
 
-    # Render Assessment Results
     if "latest_assessment" in st.session_state:
         assess = st.session_state["latest_assessment"]
 
         st.divider()
 
-        # Decision Badge & Confidence Tile
         res_col1, res_col2 = st.columns([2, 1])
 
         with res_col1:
@@ -119,13 +114,12 @@ def render():
 
         st.markdown("<br>", unsafe_allow_html=True)
 
-        # Tabs for Decision Details
         tab_reasons, tab_rules, tab_clauses, tab_trace = st.tabs(
             [
-                "📋 Reasons & Citations",
-                "⚖️ Deterministic Rules",
-                "📜 Cited Policy Clauses",
-                "🔍 Execution Trace",
+                "Reasons & Citations",
+                "Deterministic Rules",
+                "Cited Policy Clauses",
+                "Execution Trace",
             ]
         )
 
@@ -143,7 +137,7 @@ def render():
                 {
                     "Rule ID": r.rule_id,
                     "Description": r.description,
-                    "Status": "PASS ✅" if r.passed else "FAIL ❌",
+                    "Status": "PASS" if r.passed else "FAIL",
                     "Severity": r.severity,
                     "Audit Details": r.details,
                 }
@@ -163,9 +157,8 @@ def render():
                     f"- **Step `{step.get('step')}`** at `{step.get('timestamp')}`: `{step}`"
                 )
 
-        # Human-in-the-Loop Review Panel
         st.divider()
-        st.markdown("### 👤 Human Adjuster Review Panel")
+        st.markdown("### Human Adjuster Review Panel")
         st.caption(
             "Human makes the final claim decision. Adjuster feedback resumes and finalizes the LangGraph StateGraph."
         )
@@ -186,7 +179,7 @@ def render():
                 "Claim details and repair receipts cross-checked. Approved for payment.",
             )
 
-        if st.button("Submit Final Decision ➔", type="primary"):
+        if st.button("Submit Final Decision", type="primary"):
             req = HumanReviewRequest(
                 action=action_choice,
                 override_decision=TriageDecisionEnum(override_val) if override_val else None,
@@ -199,8 +192,7 @@ def render():
 
     st.divider()
 
-    # Past Triage Audit Log Table
-    st.markdown("### 📜 Past Triage Audit Trail (`triage_audit`)")
+    st.markdown("### Past Triage Audit Trail (`triage_audit`)")
     audit_recs = audit_store.list_audit_records(limit=10)
     if audit_recs:
         st.dataframe(
