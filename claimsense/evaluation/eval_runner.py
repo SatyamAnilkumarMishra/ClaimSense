@@ -76,19 +76,16 @@ def run_evaluation(limit: int | None = None) -> dict[str, Any]:
             latency = time.time() - start_t
             latencies_sec.append(latency)
 
-            # Check correctness
             if predicted == expected:
                 correct_decisions += 1
 
             if expected in matrix and predicted in matrix[expected]:
                 matrix[expected][predicted] += 1
 
-            # Check citations
             cited = state["assessment"]["cited_clause_ids"] if state["assessment"] else []
             if len(cited) > 0:
                 citations_present_count += 1
 
-            # Check hallucination rate via deterministic citation verifier
             rec = state["claim_record"] or {}
             clauses = state["retrieved_clauses"] or []
             v_res = CitationVerifier.verify(
@@ -131,7 +128,6 @@ def run_evaluation(limit: int | None = None) -> dict[str, Any]:
                 }
             )
 
-    # Metrics
     accuracy = round((correct_decisions / total) * 100, 2)
     citation_rate = round((citations_present_count / total) * 100, 2)
     unverifiable_rate = round((hallucination_count / total) * 100, 2)
@@ -139,12 +135,12 @@ def run_evaluation(limit: int | None = None) -> dict[str, Any]:
         round((sum(latencies_sec) / len(latencies_sec)) * 1000, 1) if latencies_sec else 0.0
     )
 
-    # SIU Specific Recall (ISS-01)
+    # SIU recall
     siu_actual = sum(matrix["ESCALATE_SIU"].values())
     siu_correct = matrix["ESCALATE_SIU"]["ESCALATE_SIU"]
     siu_recall = round((siu_correct / siu_actual) * 100, 2) if siu_actual > 0 else 100.0
 
-    # Combined Escalation Precision & Recall
+    # Escalation precision and recall
     tp = sum(
         matrix[exp][pred]
         for exp in ["NEEDS_REVIEW", "ESCALATE_SIU"]
