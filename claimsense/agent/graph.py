@@ -40,11 +40,6 @@ from claimsense.services.models import TriageDecisionEnum
 logger = logging.getLogger(__name__)
 
 
-# ==============================================================================
-# LG-01 & LG-05: Typed, Validated State & Schemas
-# ==============================================================================
-
-
 class PrecedenceLevel(StrEnum):
     SIU_FRAUD_BREACH = "SIU_FRAUD_BREACH"
     EVIDENCE_OR_CITATION_FAILURE = "EVIDENCE_OR_CITATION_FAILURE"
@@ -125,11 +120,6 @@ class TriageAgentState(TypedDict, total=False):
     status: str
     precedence_rule: str | None
     error: str | None
-
-
-# ==============================================================================
-# LG-04: Explicit Escalation Precedence Function
-# ==============================================================================
 
 
 def evaluate_escalation_precedence(
@@ -216,11 +206,6 @@ def evaluate_escalation_precedence(
     }
 
 
-# ==============================================================================
-# LG-03: Deterministic Routing Functions
-# ==============================================================================
-
-
 def route_after_precedence(
     state: TriageAgentState,
 ) -> Literal["fast_track", "human_review", "finalize"]:
@@ -240,11 +225,6 @@ def route_after_precedence(
     else:
         # Default safety branch: route to human review
         return "human_review"
-
-
-# ==============================================================================
-# LG-02 & LG-06: Graph Nodes Implementation
-# ==============================================================================
 
 
 def node_intake(state: TriageAgentState) -> dict[str, Any]:
@@ -353,7 +333,7 @@ def node_assess_llm(state: TriageAgentState) -> dict[str, Any]:
     cid = state["claim_id"]
     step_count = state.get("step_count", 0) + 1
 
-    # LG-07: Bounded execution check
+    # Bounded execution check
     if step_count > 15:
         trace = list(state.get("trace", []))
         trace.append(
@@ -383,7 +363,6 @@ def node_assess_llm(state: TriageAgentState) -> dict[str, Any]:
     groq_client = get_groq_client_wrapper()
     user_prompt = build_triage_user_prompt(rec, rules, clauses)
 
-    # First attempt
     raw_output = groq_client.generate_json_response(
         system_prompt=TRIAGE_SYSTEM_PROMPT,
         user_prompt=user_prompt,
@@ -393,7 +372,6 @@ def node_assess_llm(state: TriageAgentState) -> dict[str, Any]:
     llm_mode = getattr(groq_client, "last_llm_mode", "deterministic_fallback")
     model_name = getattr(groq_client, "last_model_name", "offline_heuristic")
 
-    # Validate output schema (LG-05)
     parsed_assessment: dict[str, Any] | None = None
     try:
         valid_schema = LLMOutputSchema(
@@ -407,7 +385,6 @@ def node_assess_llm(state: TriageAgentState) -> dict[str, Any]:
         logger.warning(
             f"Initial LLM schema parse failed for claim {cid}: {exc}. Triggering bounded repair."
         )
-        # Single bounded repair retry
         repair_prompt = f"Previous JSON response was invalid: {exc}. Please produce valid JSON matching the schema."
         try:
             repaired_raw = groq_client.generate_json_response(
@@ -619,11 +596,6 @@ def node_finalize(state: TriageAgentState) -> dict[str, Any]:
     return {"status": "FINALIZED", "step_count": step_count, "trace": trace}
 
 
-# ==============================================================================
-# LG-02: Explicit Graph Topology Builder
-# ==============================================================================
-
-
 def build_triage_graph(
     checkpointer: Any | None = None,
     interrupt_on_human: bool = False,
@@ -633,7 +605,6 @@ def build_triage_graph(
     """
     workflow = StateGraph(TriageAgentState)
 
-    # Register Nodes
     workflow.add_node("intake", node_intake)
     workflow.add_node("fetch_data", node_fetch_data)
     workflow.add_node("validate_rules", node_validate_rules)
@@ -643,7 +614,6 @@ def build_triage_graph(
     workflow.add_node("human_review", node_human_review)
     workflow.add_node("finalize", node_finalize)
 
-    # Register Fixed Edges
     workflow.set_entry_point("intake")
     workflow.add_edge("intake", "fetch_data")
     workflow.add_edge("fetch_data", "validate_rules")
@@ -651,7 +621,6 @@ def build_triage_graph(
     workflow.add_edge("retrieve_clauses", "assess_llm")
     workflow.add_edge("assess_llm", "apply_precedence")
 
-    # Register Conditional Edge (LG-03)
     workflow.add_conditional_edges(
         "apply_precedence",
         route_after_precedence,
@@ -688,11 +657,6 @@ flowchart TD
     human_review --> finalize
     finalize --> END([END])
 ```"""
-
-
-# ==============================================================================
-# Controller Class (Backwards Compatible Facade)
-# ==============================================================================
 
 
 class ClaimTriageGraph:
