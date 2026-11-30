@@ -21,13 +21,11 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # Runtime & Deployment Mode
     BACKEND_MODE: str = Field(
         default="inprocess", description="'inprocess' for Streamlit monolithic, 'http' for FastAPI"
     )
     OFFLINE_MODE: bool = Field(default=False, description="Force offline snapshot mode when True")
 
-    # Databricks Configuration
     DATABRICKS_HOST: str | None = Field(
         default=None, description="Workspace URL e.g. https://dbc-xxx.cloud.databricks.com"
     )
@@ -40,7 +38,6 @@ class Settings(BaseSettings):
         default=None, description="Workflow Job ID for pipeline execution"
     )
 
-    # Groq LLM Configuration
     GROQ_API_KEY: str | None = Field(default=None, description="Groq API key")
     GROQ_FAST_MODEL: str = Field(
         default="llama-3.1-8b-instant", description="Fast low-latency model for extraction"
@@ -52,7 +49,6 @@ class Settings(BaseSettings):
         default=100_000, description="Daily safety ceiling to guard free tier"
     )
 
-    # FastAPI REST & Security
     FASTAPI_API_KEY: str = Field(
         default="claimsense_dev_key_only_change_in_prod",
         description="Secret key for X-API-Key auth",
@@ -61,7 +57,6 @@ class Settings(BaseSettings):
     FASTAPI_PORT: int = Field(default=8000)
     CORS_ORIGINS: list[str] = Field(default=["http://localhost:8501", "http://127.0.0.1:8501"])
 
-    # Snowflake Configuration (Optional - Stage 7)
     SNOWFLAKE_ACCOUNT: str | None = None
     SNOWFLAKE_USER: str | None = None
     SNOWFLAKE_PASSWORD: str | None = None
@@ -70,7 +65,6 @@ class Settings(BaseSettings):
     SNOWFLAKE_SCHEMA: str = "MART"
     SNOWFLAKE_ROLE: str = "ACCOUNTADMIN"
 
-    # Paths
     BASE_PATH: Path = BASE_DIR
     SNAPSHOTS_PATH: Path = BASE_DIR / "snapshots"
     DATA_GEN_PATH: Path = BASE_DIR / "data_gen"
