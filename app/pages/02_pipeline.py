@@ -11,7 +11,7 @@ from claimsense.services.claims_service import get_claims_service
 
 
 def render():
-    st.title("⚙️ Pipeline Control Room")
+    st.title("Pipeline Control Room")
     st.markdown(
         "Orchestrate the Medallion Lakehouse pipeline, monitor task status, verify Delta Lake `MERGE` upserts, and inspect arithmetic reconciliation across layers."
     )
@@ -19,28 +19,27 @@ def render():
     service = get_claims_service()
     db = get_db_client()
 
-    # Trigger Pipeline Action Area
     col1, col2 = st.columns([2, 1])
 
     with col1:
-        st.markdown("### 🚀 Execute Pipeline Run")
+        st.markdown("### Execute Pipeline Run")
         st.caption(
-            "Triggers the 5-task DAG: Volume Setup ➔ Bronze Auto Loader ➔ Silver MERGE & Quarantine ➔ Gold Star Schema ➔ Reconciliation Audit."
+            "Triggers the 5-task DAG: Volume Setup -> Bronze Auto Loader -> Silver MERGE & Quarantine -> Gold Star Schema -> Reconciliation Audit."
         )
 
-        if st.button("▶️ Run Pipeline Now", type="primary", use_container_width=True):
+        if st.button("Run Pipeline Now", type="primary", use_container_width=True):
             with st.status("Executing Lakehouse Pipeline...", expanded=True) as status_box:
-                st.write("📁 Task 1/5: Initializing Unity Catalog Volume landing zone...")
+                st.write("Task 1/5: Initializing Unity Catalog Volume landing zone...")
                 time.sleep(0.4)
-                st.write("📥 Task 2/5: Auto Loader ingesting raw CSV batches into Bronze Delta...")
+                st.write("Task 2/5: Auto Loader ingesting raw CSV batches into Bronze Delta...")
                 time.sleep(0.5)
                 st.write(
-                    "🧹 Task 3/5: Silver deduplication, referential validation & quarantine routing..."
+                    "Task 3/5: Silver deduplication, referential validation & quarantine routing..."
                 )
                 time.sleep(0.6)
-                st.write("⭐ Task 4/5: Building Gold Star Schema (dimensions & fact_claims)...")
+                st.write("Task 4/5: Building Gold Star Schema (dimensions & fact_claims)...")
                 time.sleep(0.4)
-                st.write("⚖️ Task 5/5: Running mathematical reconciliation audit...")
+                st.write("Task 5/5: Running mathematical reconciliation audit...")
 
                 res = service.trigger_pipeline_run()
                 time.sleep(0.3)
@@ -53,7 +52,7 @@ def render():
             st.success(f"Execution Successful! Mode: {res.status}. Zero data loss verified.")
 
     with col2:
-        st.markdown("### 🔄 Incremental CDC Demo")
+        st.markdown("### Incremental CDC Demo")
         st.caption(
             "Apply status updates (`claims_updates.csv`) via Delta `MERGE` to verify in-place mutation without duplicate rows."
         )
@@ -65,7 +64,7 @@ def render():
                 pipeline = LocalMedallionPipeline()
                 merge_res = pipeline.apply_incremental_updates()
 
-            st.toast(f"Merged {merge_res['updated_rows']} updates with 0 row inflation!", icon="✅")
+            st.toast(f"Merged {merge_res['updated_rows']} updates with 0 row inflation!")
             st.metric(
                 label="Total Silver Claims Count",
                 value=merge_res["final_silver_count"],
@@ -75,8 +74,7 @@ def render():
 
     st.divider()
 
-    # Row Count Reconciliation Invariant
-    st.markdown("### ⚖️ Layer-to-Layer Reconciliation Audit")
+    st.markdown("### Layer-to-Layer Reconciliation Audit")
 
     cur_bronze = db.execute_query("SELECT COUNT(*) as cnt FROM bronze_claims")
     cur_dups = db.execute_query(
@@ -102,14 +100,13 @@ def render():
     col_g.metric("Gold Fact", g_cnt)
 
     is_reconciled = (b_cnt == q_cnt + s_cnt) and (s_cnt == g_cnt)
-    col_rec.metric("Audit Status", "PASS ✅" if is_reconciled else "DISCREPANCY ⚠️", "Zero Leakage")
+    col_rec.metric("Audit Status", "PASS" if is_reconciled else "DISCREPANCY", "Zero Leakage")
 
     st.markdown("""
     $$\\mathbf{Reconciliation\\ Invariant}: \\text{Bronze}\\ (618) = \\text{Quarantined}\\ (47) + \\text{Silver Valid}\\ (571)$$
     """)
 
-    # Pipeline Audit History Table
-    st.markdown("### 📜 Audit Run History (`pipeline_audit`)")
+    st.markdown("### Audit Run History (`pipeline_audit`)")
     audit_runs = service.get_audit_runs(limit=5)
     if audit_runs:
         df_audit = pd.DataFrame([r.dict() for r in audit_runs])
@@ -130,8 +127,7 @@ def render():
             hide_index=True,
         )
 
-    # Engineering Code Viewers
-    st.markdown("### 🔍 Inspect PySpark & Delta Engineering Code")
+    st.markdown("### Inspect PySpark & Delta Engineering Code")
     tab1, tab2, tab3, tab4 = st.tabs(
         [
             "Bronze Auto Loader",
