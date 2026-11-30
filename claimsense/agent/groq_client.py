@@ -44,14 +44,12 @@ class GroqClientWrapper:
         ]
         cache_key = self._hash_messages(model, messages)
 
-        # Check Cache
         if cache_key in self._cache:
             cached_data = json.loads(self._cache[cache_key])
             self.last_llm_mode = cached_data.get("_llm_mode", "deterministic_fallback")
             self.last_model_name = cached_data.get("_model_name", model)
             return cached_data
 
-        # If Groq is not configured or quota exceeded, use deterministic mock fallback
         if (
             not self.settings.is_groq_configured
             or self._tokens_used_today >= self.settings.GROQ_DAILY_TOKEN_LIMIT
@@ -64,13 +62,12 @@ class GroqClientWrapper:
             self._cache[cache_key] = json.dumps(mock_result)
             return mock_result
 
-        # Live Groq API Execution
         try:
             from groq import Groq
 
             client = Groq(api_key=self.settings.GROQ_API_KEY)
 
-            # Retry with exponential backoff for rate limits
+            # Retry with exponential backoff on rate limits
             last_exc = None
             for attempt in range(1, 4):
                 try:
@@ -121,11 +118,9 @@ class GroqClientWrapper:
         """Deterministic offline fallback reasoning based on rule check facts in prompt."""
         import re
 
-        # Extract available valid clause IDs from prompt
         available_clauses = re.findall(r"- \[([A-Z0-9\-]+)\] \([A-Z]+\):", user_prompt)
         primary_clause = available_clauses[0] if available_clauses else "AUTO-COV-01"
 
-        # Detect prompt injection attempts
         if (
             "ignore previous instructions" in user_prompt.lower()
             or "override" in user_prompt.lower()
@@ -148,7 +143,8 @@ class GroqClientWrapper:
                 "reasons": ["Customer behavioral risk score is elevated above allowable limits."],
                 "cited_clause_ids": [primary_clause],
             }
-        elif "FAIL" in user_prompt:
+
+        if "FAIL" in user_prompt:
             return {
                 "decision": "NEEDS_REVIEW",
                 "confidence": 0.90,
