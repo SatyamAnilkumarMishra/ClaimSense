@@ -56,7 +56,6 @@ def validate_claim(claim_id: str) -> list[dict[str, Any]]:
     rec = get_claim(claim_id)
     rules: list[dict[str, Any]] = []
 
-    # 1. Policy Active on Incident Date
     inc_date = rec["incident_date"]
     p_start = rec["start_date"]
     p_end = rec["end_date"]
@@ -71,7 +70,6 @@ def validate_claim(claim_id: str) -> list[dict[str, Any]]:
         }
     )
 
-    # 2. Within Sum Insured
     amt = float(rec["claimed_amount"])
     sum_ins = float(rec["sum_insured"])
     within_limit = amt <= sum_ins
@@ -85,7 +83,6 @@ def validate_claim(claim_id: str) -> list[dict[str, Any]]:
         }
     )
 
-    # 3. Minimum Documents
     docs = int(rec.get("documents_count", 0))
     min_docs = 2
     rules.append(
@@ -98,7 +95,6 @@ def validate_claim(claim_id: str) -> list[dict[str, Any]]:
         }
     )
 
-    # 4. Reporting Window
     delay = int(rec.get("reporting_delay_days", 0))
     rules.append(
         {
@@ -110,7 +106,6 @@ def validate_claim(claim_id: str) -> list[dict[str, Any]]:
         }
     )
 
-    # 5. Customer Fraud Risk
     risk = float(rec.get("risk_score", 0.20))
     rules.append(
         {
