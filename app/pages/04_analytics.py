@@ -17,7 +17,7 @@ from claimsense.services.claims_service import get_claims_service
 
 
 def render():
-    st.title("📈 Claims Analytics & Star Schema BI")
+    st.title("Claims Analytics & Star Schema BI")
     st.markdown(
         "Query the Gold star schema (`fact_claims`, `dim_customer`, `dim_policy`, `dim_claim_type`, `dim_date`) with live interactive filters."
     )
@@ -25,7 +25,6 @@ def render():
     service = get_claims_service()
     db = get_db_client()
 
-    # Top KPI Metrics
     kpi = service.get_kpi_summary()
 
     col1, col2, col3, col4 = st.columns(4)
@@ -79,7 +78,6 @@ def render():
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # Interactive Filter Bar
     f_col1, f_col2, f_col3 = st.columns(3)
     with f_col1:
         claim_type_filter = st.selectbox("Filter Claim Type:", ["ALL", "AUTO", "HEALTH", "HOME"])
@@ -93,7 +91,6 @@ def render():
             ["ALL", "Columbus", "Cleveland", "Cincinnati", "Chicago", "Indianapolis", "Detroit"],
         )
 
-    # Build dynamic Gold query
     query = """
         SELECT
             f.claim_id, f.incident_date, f.reported_date, f.reporting_delay_days,
@@ -123,7 +120,6 @@ def render():
     raw_data = db.execute_query(query, params)
     df = pd.DataFrame(raw_data) if raw_data else pd.DataFrame()
 
-    # Visualizations
     if not df.empty:
         ch_col1, ch_col2 = st.columns(2)
 
@@ -162,8 +158,7 @@ def render():
 
     st.divider()
 
-    # Claim Detail Explorer
-    st.markdown("### 🔍 Claims Explorer")
+    st.markdown("### Claims Explorer")
     if not df.empty:
         st.dataframe(
             df[
@@ -185,7 +180,7 @@ def render():
 
         csv_exp = df.to_csv(index=False).encode("utf-8")
         st.download_button(
-            "📥 Export Filtered Analytics (CSV)",
+            "Export Filtered Analytics (CSV)",
             data=csv_exp,
             file_name="claims_analytics_export.csv",
             mime="text/csv",
@@ -195,8 +190,7 @@ def render():
 
     st.divider()
 
-    # Star Schema Architecture Expander
-    with st.expander("📐 Star Schema Architecture & Dimensional Modeling"):
+    with st.expander("Star Schema Architecture & Dimensional Modeling"):
         st.markdown("""
         ```text
            ┌────────────────┐           ┌─────────────────────────────┐           ┌──────────────────┐
