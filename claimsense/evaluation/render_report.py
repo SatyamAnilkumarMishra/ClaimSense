@@ -36,7 +36,6 @@ def render_reports(
     method = summary.get("measurement_method", "Windows x64 / Python 3.13 / high_resolution_timer")
     eval_date = summary.get("evaluated_at", "2026-11-24")
 
-    # Generate Markdown Metric Table
     metric_table = f"""| Metric | Target | Achieved | Mode / Method | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | **Decision Accuracy** | $\\ge 75\\%$ | **{acc}%** | `{mode}` | **PASS** |
@@ -51,7 +50,6 @@ def render_reports(
 
 *Evaluated at: {eval_date}*"""
 
-    # Generate Confusion Matrix
     conf_matrix_text = f"""```text
                      Predicted: FAST_TRACK   Predicted: NEEDS_REVIEW   Predicted: ESCALATE_SIU
 Expected: FAST_TRACK         {matrix["FAST_TRACK"]["FAST_TRACK"]:<25}{matrix["FAST_TRACK"]["NEEDS_REVIEW"]:<26}{matrix["FAST_TRACK"]["ESCALATE_SIU"]}
@@ -59,10 +57,8 @@ Expected: NEEDS_REVIEW        {matrix["NEEDS_REVIEW"]["FAST_TRACK"]:<25}{matrix[
 Expected: ESCALATE_SIU        {matrix["ESCALATE_SIU"]["FAST_TRACK"]:<25}{matrix["ESCALATE_SIU"]["NEEDS_REVIEW"]:<26}{matrix["ESCALATE_SIU"]["ESCALATE_SIU"]}
 ```"""
 
-    # Update README.md
     if readme_path.exists():
         readme_content = readme_path.read_text(encoding="utf-8")
-        # Replace between markers or table
         table_pattern = re.compile(
             r"(\| Metric \| Target \| Achieved.*?)(?=\n\nFull benchmark report|\n\n---\n\n## 🚀)",
             re.DOTALL,
@@ -74,7 +70,6 @@ Expected: ESCALATE_SIU        {matrix["ESCALATE_SIU"]["FAST_TRACK"]:<25}{matrix[
         else:
             print(f"Warning: Metric table marker not found in {readme_path}")
 
-    # Update docs/EVALUATION.md
     if eval_doc_path.exists():
         eval_content = eval_doc_path.read_text(encoding="utf-8")
         eval_table_pattern = re.compile(
