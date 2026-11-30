@@ -41,9 +41,8 @@ class ClaimsService:
 
     def get_health(self) -> SystemHealthResponse:
         """Evaluates health of connected services and fallback mode."""
-        is_healthy = True
         return SystemHealthResponse(
-            status="HEALTHY" if is_healthy else "DEGRADED",
+            status="HEALTHY",
             mode=self.db.active_mode,
             databricks_configured=self.settings.is_databricks_configured,
             groq_configured=self.settings.is_groq_configured,
