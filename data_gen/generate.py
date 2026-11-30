@@ -318,9 +318,7 @@ def generate_claims_and_notes(
         adjuster_notes.append(notes_entry)
         raw_claims.append(claim_rec)
 
-    # -------------------------------------------------------------
-    # Inject Specified Dirty Data Proportions
-    # -------------------------------------------------------------
+    # Inject dirty data proportions
     # 1. Duplicate claim rows (~3% = ~18 rows)
     num_dups = int(total_claims * 0.03)
     dup_indices = rng.sample(range(len(raw_claims)), num_dups)
