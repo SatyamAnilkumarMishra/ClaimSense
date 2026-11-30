@@ -11,7 +11,6 @@ def render():
     health = service.get_health()
     db = get_db_client()
 
-    # Hero Section
     st.markdown(
         """
     <div style="background: linear-gradient(135deg, #131F3F 0%, #0A1128 100%); border: 1px solid rgba(0, 210, 186, 0.3); border-radius: 12px; padding: 2rem; margin-bottom: 1.5rem;">
@@ -25,7 +24,6 @@ def render():
         unsafe_allow_html=True,
     )
 
-    # Live Mode Banner
     if health.mode == "LIVE":
         st.markdown(
             """
@@ -40,17 +38,15 @@ def render():
         st.markdown(
             """
         <div class="status-banner banner-offline">
-            <span>⚡ <strong>OFFLINE SNAPSHOT FALLBACK ACTIVE</strong>: Serving from local Parquet/SQLite snapshot. Zero-cost, 100% functional demo.</span>
+            <span><strong>OFFLINE SNAPSHOT FALLBACK ACTIVE</strong>: Serving from local Parquet/SQLite snapshot. Zero-cost, 100% functional demo.</span>
             <span style="font-size: 0.85rem;">Self-Healing Resilient Layer</span>
         </div>
         """,
             unsafe_allow_html=True,
         )
 
-    # Animated-style Architecture Strip with Live Row Counts
-    st.markdown("### 🔄 End-to-End Medallion Data Flow")
+    st.markdown("### End-to-End Medallion Data Flow")
 
-    # Fetch live counts
     try:
         cur = db.execute_query("SELECT COUNT(*) as cnt FROM fact_claims")
         gold_count = cur[0]["cnt"] if cur else 571
@@ -103,8 +99,7 @@ def render():
         unsafe_allow_html=True,
     )
 
-    # Quick Start Navigation Cards
-    st.markdown("### 🚀 Quick Start Actions")
+    st.markdown("### Quick Start Actions")
     col1, col2, col3 = st.columns(3)
 
     with col1:
@@ -118,7 +113,7 @@ def render():
         """,
             unsafe_allow_html=True,
         )
-        if st.button("Open Control Room ➔", use_container_width=True, key="btn_ctrl"):
+        if st.button("Open Control Room", use_container_width=True, key="btn_ctrl"):
             st.switch_page("pages/02_pipeline.py")
 
     with col2:
@@ -132,7 +127,7 @@ def render():
         """,
             unsafe_allow_html=True,
         )
-        if st.button("View Data Quality ➔", use_container_width=True, key="btn_dq"):
+        if st.button("View Data Quality", use_container_width=True, key="btn_dq"):
             st.switch_page("pages/03_data_quality.py")
 
     with col3:
@@ -146,14 +141,13 @@ def render():
         """,
             unsafe_allow_html=True,
         )
-        if st.button("Launch Agent ➔", use_container_width=True, key="btn_agent"):
+        if st.button("Launch Agent", use_container_width=True, key="btn_agent"):
             st.switch_page("pages/05_triage_agent.py")
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # Guided Tour Expander
     with st.expander(
-        "📖 Guided Evaluator Tour: Mapping to ValueMomentum Data & AI Expectations", expanded=False
+        "Guided Evaluator Tour: Mapping to ValueMomentum Data & AI Expectations", expanded=False
     ):
         st.markdown("""
         | Page | Core Tech & Concept | Evaluator Expectation Mapped |
